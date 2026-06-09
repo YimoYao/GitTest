@@ -28,6 +28,8 @@
     ] mutableCopy];
     
     [self setupCollectionView];
+    UITapGestureRecognizer *tapGesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleScreenTap:)];
+    [self.collectionView addGestureRecognizer:tapGesture];
 }
 
 - (void)setupCollectionView {
@@ -121,6 +123,24 @@
     if (index >= 0 && index < self.dataSource.count) {
         DramaCellCollectionViewCell *currentCell = (DramaCellCollectionViewCell *)[self.collectionView cellForItemAtIndexPath:[NSIndexPath indexPathForItem:index inSection:0]];
         [currentCell play];
+    }
+}
+
+// ⚠️ 新增：处理点击事件
+- (void)handleScreenTap:(UITapGestureRecognizer *)gesture {
+    // 1. 获取当前屏幕正在展示的那个 Cell 索引
+    CGFloat cellHeight = self.view.bounds.size.height;
+    NSInteger currentIndex = (self.collectionView.contentOffset.y + cellHeight / 2) / cellHeight;
+    
+    if (currentIndex >= 0 && currentIndex < self.dataSource.count) {
+        // 2. 取出当前正在播放的 Cell
+        NSIndexPath *indexPath = [NSIndexPath indexPathForItem:currentIndex inSection:0];
+        DramaCellCollectionViewCell *currentCell = (DramaCellCollectionViewCell *)[self.collectionView cellForItemAtIndexPath:indexPath];
+        
+        // 3. 让他反转状态
+        if (currentCell) {
+            [currentCell togglePlayPause];
+        }
     }
 }
 @end

@@ -69,15 +69,28 @@
     
     CGFloat tabBarY = screenHeight - tabBarHeight - bottomPadding;
     
+    // 1. 底层容器：只负责占位和投射阴影，背景必须是透明的
     self.floatingTabBar = [[UIView alloc] initWithFrame:CGRectMake(20, tabBarY, tabBarWidth, tabBarHeight)];
-    self.floatingTabBar.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.85];
-    self.floatingTabBar.layer.cornerRadius = tabBarHeight / 2.0;
+    self.floatingTabBar.backgroundColor = [UIColor clearColor]; // 【核心修改】：容器必须透明
     
+    // 容器的阴影配置保持不变
     self.floatingTabBar.layer.shadowColor = [UIColor blackColor].CGColor;
     self.floatingTabBar.layer.shadowOffset = CGSizeMake(0, 4);
-    self.floatingTabBar.layer.shadowOpacity = 0.3;
+    self.floatingTabBar.layer.shadowOpacity = 0.2;
     self.floatingTabBar.layer.shadowRadius = 10;
     
+    // 2. 【核心新增】：创建磨砂玻璃（毛玻璃）效果层
+    // 因为短剧平台一般是暗色调，这里选用 UIBlurEffectStyleDark，如果是浅色UI可以用 UIBlurEffectStyleLight
+    UIBlurEffect *blurEffect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleDark];
+    UIVisualEffectView *blurView = [[UIVisualEffectView alloc] initWithEffect:blurEffect];
+    blurView.frame = self.floatingTabBar.bounds;
+    blurView.layer.cornerRadius = tabBarHeight / 2.0; // 胶囊圆角
+    blurView.layer.masksToBounds = YES; // 裁剪毛玻璃的边缘，使其呈现圆角
+    
+    // 将毛玻璃层添加到容器的最底层
+    [self.floatingTabBar addSubview:blurView];
+    
+    // 3. 动态创建 4 个 Tab 按钮（代码基本不变）
     NSArray *titles = @[@"推荐", @"剧场", @"福利", @"我的"];
     NSArray *images = @[@"play.house.fill", @"square.grid.2x2.fill", @"gift.fill", @"person.fill"];
     
@@ -91,6 +104,7 @@
         
         [btn setImage:[UIImage systemImageNamed:images[i]] forState:UIControlStateNormal];
         [btn setTitle:titles[i] forState:UIControlStateNormal];
+        
         [btn setTitleColor:[UIColor lightGrayColor] forState:UIControlStateNormal];
         [btn setTitleColor:[UIColor systemGreenColor] forState:UIControlStateSelected];
         btn.tintColor = [UIColor lightGrayColor];
@@ -104,6 +118,8 @@
         btn.imageEdgeInsets = UIEdgeInsetsMake(-titleSize.height - spacing, 0.0, 0.0, -titleSize.width);
         
         [btn addTarget:self action:@selector(tabButtonItemClicked:) forControlEvents:UIControlEventTouchUpInside];
+        
+        // ⚠️ 把按钮直接加到容器上（它们会自然地盖在毛玻璃层 blurView 之上）
         [self.floatingTabBar addSubview:btn];
         [self.tabButtons addObject:btn];
         
