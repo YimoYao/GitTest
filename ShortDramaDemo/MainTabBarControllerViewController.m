@@ -90,7 +90,7 @@
     // 将毛玻璃层添加到容器的最底层
     [self.floatingTabBar addSubview:blurView];
     
-    // 3. 动态创建 4 个 Tab 按钮（代码基本不变）
+
     NSArray *titles = @[@"推荐", @"剧场", @"福利", @"我的"];
     NSArray *images = @[@"play.house.fill", @"square.grid.2x2.fill", @"gift.fill", @"person.fill"];
     
